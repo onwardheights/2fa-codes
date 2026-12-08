@@ -107,6 +107,7 @@
   <div class="toggle">
     <button id="tabOne" class="on">Single</button>
     <button id="tabBatch">Bulk paste</button>
+    <button id="tabMethod">Method</button>
   </div>
 
   <div id="paneOne">
@@ -175,6 +176,26 @@
       <button class="ghost" id="export">Export JSON</button>
       <button class="ghost" id="importBtn">Import JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hide">
+    </div>
+  </div>
+
+  <div id="paneMethod" class="hide">
+    <div class="card">
+      <p class="note" style="margin:0 0 12px">The goal is never “no 2FA” — it is <b>no dependency on the creating device</b>. The seed is what replaces the device. Follow in order; skipping the timing is what produces locked accounts.</p>
+      <ol style="padding-left:18px;margin:0;font-size:13px;line-height:1.8">
+        <li><b>Before the batch:</b> phone numbers to rotate (5 accounts per number per 4 hours), one dedicated recovery Gmail or catch-all address, a separate Chrome profile, phone hotspot — never datacenter WiFi or a VPN.</li>
+        <li><b>Create on desktop Chrome</b>, hotspot connected, one account at a time. Desktop signup avoids Android forcing a device passkey at creation.</li>
+        <li>If a passkey is offered, skip it. If Google forces it, accept — it costs one toggle later, nothing more.</li>
+        <li><b>Turn on 2-Step Verification immediately</b> → Authenticator app → <b>Can't scan it?</b> → key into this tool → code back. Do it in the same sitting.</li>
+        <li>Add <b>your</b> recovery phone (from the pool) and verify the SMS. Add the recovery email and verify it.</li>
+        <li><b>Backup codes</b> → download and keep with the seed. <b>Skip password when possible → off.</b></li>
+        <li><b>Burn in trust:</b> sign the account into the Gmail app on a working phone, and into the PC you will actually use. Leave the creating session signed in too. This is the step everyone skips.</li>
+        <li>If “couldn't verify you” appears mid-setup: stop retrying. Leave it signed into the Gmail app, wait, retry a day later — Google requires roughly 7 days of mobile-app presence for sensitive actions.</li>
+        <li><b>Rest 7 days</b>, one light login every couple of days from the same PC. Don't load it into AdsPower or GMB work early.</li>
+        <li><b>Acceptance test:</b> incognito on a different machine → password → <b>Try another way</b> → your code must work. Only then is the account portfolio-ready.</li>
+      </ol>
+      <p class="note">Record per account: email, password, seed, backup codes, recovery email, creation date, IP, burn-in status. <b>Leaving the passkey in place is fine</b> — remove it only if it annoys you; the seed and backup codes are what make it portable.</p>
+      <p class="note">The limit is Google's trust model, not your setup: a brand-new account on a brand-new device will be challenged. Authenticator seed + backup codes + pre-trusted PCs is the most portable state that exists.</p>
     </div>
   </div>
 
@@ -433,14 +454,15 @@
     }
   }
 
-  $("tabOne").onclick = () => {
-    $("tabOne").classList.add("on"); $("tabBatch").classList.remove("on");
-    $("paneOne").classList.remove("hide"); $("paneBatch").classList.add("hide");
-  };
-  $("tabBatch").onclick = () => {
-    $("tabBatch").classList.add("on"); $("tabOne").classList.remove("on");
-    $("paneBatch").classList.remove("hide"); $("paneOne").classList.add("hide");
-  };
+  const TABS = { tabOne: "paneOne", tabBatch: "paneBatch", tabMethod: "paneMethod" };
+  for (const [btn, pane] of Object.entries(TABS)) {
+    $(btn).onclick = () => {
+      for (const [b, p] of Object.entries(TABS)) {
+        $(b).classList.toggle("on", b === btn);
+        $(p).classList.toggle("hide", p !== pane);
+      }
+    };
+  }
 
   setInterval(() => { paintSaved(); if (batchItems.length) paintBatch(); }, 1000);
   paintSaved();
