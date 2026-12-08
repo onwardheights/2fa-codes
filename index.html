@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>2FA Codes — Onward Heights</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --card: #171c24;
+    --card2: #1e242e;
+    --line: #2b333f;
+    --ink: #e8edf4;
+    --dim: #8794a5;
+    --accent: #35d6a4;
+    --warn: #f0b429;
+    --bad: #ef5b5b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 18px 60px;
+    background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; justify-content: center;
+  }
+  .wrap { width: 100%; max-width: 540px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  h1 { font-size: 19px; margin: 0; letter-spacing: -0.2px; }
+  .sub { color: var(--dim); font-size: 13px; margin: 0 0 20px 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+  }
+  label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim); margin-bottom: 7px; }
+  input[type=text], textarea {
+    width: 100%; background: var(--card2); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 12px; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    outline: none; resize: vertical;
+  }
+  input[type=text]:focus, textarea:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  button {
+    flex: 1; cursor: pointer; border-radius: 10px; padding: 11px 14px;
+    border: 1px solid var(--line); background: var(--card2); color: var(--ink);
+    font: 600 14px/1 inherit; transition: 0.13s;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #06251b; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ghost { flex: 0 0 auto; padding: 11px 13px; font-weight: 500; }
+  .codebox { text-align: center; padding: 6px 0 2px; }
+  .code {
+    font: 700 46px/1.1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: 7px; color: var(--accent); word-break: break-all;
+  }
+  .code.err { font-size: 15px; letter-spacing: 0; color: var(--bad); font-weight: 500; }
+  .bar { height: 4px; background: var(--card2); border-radius: 4px; overflow: hidden; margin-top: 12px; }
+  .bar > i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 0.25s linear; }
+  .bar.low > i { background: var(--warn); }
+  .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-top: 7px; }
+  .acct { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; background: var(--card2); margin-bottom: 8px; }
+  .acct .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .acct .pin {
+    font: 700 21px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px;
+    color: var(--accent); cursor: pointer; flex: 0 0 auto;
+  }
+  .acct .kill { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 16px; padding: 2px 4px; flex: 0 0 auto; }
+  .acct .kill:hover { color: var(--bad); }
+  .empty { color: var(--dim); font-size: 13px; text-align: center; padding: 10px 0; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--dim); margin: 22px 0 10px; }
+  .note { font-size: 12px; color: var(--dim); margin: 9px 0 0; }
+  .note b { color: var(--warn); font-weight: 600; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+    background: var(--accent); color: #06251b; font-weight: 600; font-size: 13px;
+    padding: 9px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: 0.2s; z-index: 9;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toggle { display: flex; gap: 6px; margin-bottom: 14px; }
+  .toggle button { font-size: 13px; padding: 9px; font-weight: 500; }
+  .toggle button.on { background: var(--accent); color: #06251b; border-color: var(--accent); font-weight: 700; }
+  .hide { display: none; }
+  .drop {
+    margin-top: 10px; padding: 13px; text-align: center; font-size: 13px; color: var(--dim);
+    border: 1px dashed var(--line); border-radius: 10px; transition: 0.13s;
+  }
+  .drop.hot { border-color: var(--accent); color: var(--ink); background: rgba(53,214,164,0.06); }
+  .drop button { flex: 0 0 auto; padding: 0; border: none; background: none; color: var(--accent); font: 600 13px/1.5 inherit; cursor: pointer; text-decoration: underline; }
+  .drop.hot { border-style: solid; }
+  .qrmsg { font-size: 12px; color: var(--bad); margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  td.c { font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--accent); text-align: right; width: 96px; letter-spacing: 1.5px; }
+  td.l { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="dot"></span><h1>2FA Codes</h1></header>
+  <p class="sub">Codes are calculated in this tab. No secret is ever uploaded.</p>
+
+  <div class="toggle">
+    <button id="tabOne" class="on">Single</button>
+    <button id="tabBatch">Bulk paste</button>
+  </div>
+
+  <div id="paneOne">
+    <div class="card">
+      <label for="secret">Secret key or otpauth:// link</label>
+      <input id="secret" type="text" autocomplete="off" spellcheck="false" placeholder="JBSWY3DPEHPK3PXP">
+      <div class="row">
+        <button class="primary" id="gen">Generate code</button>
+        <button class="ghost" id="save" title="Keep in this browser">Save</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Or read the QR code</label>
+      <div class="drop" id="drop">Drop a screenshot here, press <b>Ctrl+V</b> to paste one, or
+        <button type="button" id="pick">choose a file</button>
+      </div>
+      <input type="file" id="file" accept="image/*" class="hide">
+      <div class="qrmsg hide" id="qrmsg"></div>
+    </div>
+
+    <div class="card hide" id="outCard">
+      <div class="codebox"><div class="code" id="code">------</div></div>
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <div class="meta"><span id="left">—</span><span id="stamp"></span></div>
+      <div class="row">
+        <button id="copy">Copy code</button>
+        <button class="ghost" id="hide">Hide</button>
+      </div>
+    </div>
+
+    <h2>Setting up a new account — do it in this order</h2>
+    <div class="card">
+      <details open>
+        <summary style="cursor:pointer;font-size:13px;color:var(--accent)">Fresh account (2SV not yet on)</summary>
+        <ol style="padding-left:18px;margin:10px 0 0;font-size:13px;color:var(--dim);line-height:1.7">
+          <li>Add recovery phone and recovery email <b>first</b> — with 2SV off and no fallbacks, Google answers “couldn't verify you.”</li>
+          <li>Sign out, sign back in, then turn on 2-Step Verification → Touch “Try another way” → SMS when it fails.</li>
+          <li>Authenticator app → Set up authenticator → <b>Can't scan it?</b> → paste key here → code back.</li>
+          <li>Confirm <b>Authenticator</b> shows in the method list.</li>
+          <li>Turn <b>off</b> “Skip password when possible”.</li>
+          <li>Test in incognito: password, then <b>Try another way</b>. If Authenticator isn't listed, wait — new methods can be untrusted 7 days.</li>
+          <li>Then delete the passkey at signinoptions/passkeys, or sign the phone out via Manage all devices.</li>
+          <li>Save the seed here and keep the backup codes with it.</li>
+        </ol>
+      </details>
+      <details>
+        <summary style="cursor:pointer;font-size:13px;color:var(--accent)">Bought account (takeover — their seed still works)</summary>
+        <ol style="padding-left:18px;margin:10px 0 0;font-size:13px;color:var(--dim);line-height:1.7">
+          <li>2-Step Verification → Authenticator app → Set up authenticator → <b>Can't scan it?</b> → key here → code back. Immediately.</li>
+          <li>Incognito test: password → Try another way → <b>your</b> Authenticator listed.</li>
+          <li>Add <b>your</b> recovery phone, verify the SMS.</li>
+          <li>Add <b>your</b> recovery email and clear the yellow warning.</li>
+          <li>Now remove <b>their</b> authenticator, then their phone.</li>
+          <li>Generate Backup codes. Turn off “Skip password when possible”.</li>
+          <li>Save here, named with the email.</li>
+        </ol>
+        <p class="note"><b>Never remove theirs before yours is verified.</b> An unverified recovery email is dead weight, and a seller-held seed still opens the account.</p>
+      </details>
+    </div>
+
+    <h2>Saved in this browser</h2>
+    <div id="saved"></div>
+    <p class="note">Secrets are stored in plain text in this browser's local storage only. <b>Clear site data and they are gone</b> — keep your own copy.</p>
+    <div class="row">
+      <button class="ghost" id="export">Export JSON</button>
+      <button class="ghost" id="importBtn">Import JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hide">
+    </div>
+  </div>
+
+  <div id="paneBatch" class="hide">
+    <div class="card">
+      <label for="batch">One account per line — <code>label,secret</code> or just the secret</label>
+      <textarea id="batch" rows="6" spellcheck="false" placeholder="peyton@gmail.com,JBSWY3DPEHPK3PXP&#10;JBSWY3DPEHPK3PXP"></textarea>
+      <div class="row"><button class="primary" id="runBatch">Generate all</button></div>
+    </div>
+    <div class="card"><div id="batchOut"><div class="empty">Nothing yet.</div></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+  const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const PERIOD = 30, DIGITS = 6, LS = "oh_totp_accounts";
+  let current = null, ticker = null, batchItems = [];
+
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const t = $("toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1500);
+  };
+
+  function clean(raw) {
+    let s = (raw || "").trim().replace(/^["']|["']$/g, "");
+    if (/^otpauth:\/\//i.test(s)) {
+      try {
+        const sec = new URL(s).searchParams.get("secret");
+        if (!sec) throw new Error("otpauth link has no ?secret=");
+        s = sec;
+      } catch (e) { throw new Error("Bad otpauth link"); }
+    }
+    s = s.replace(/[\s\-_=]/g, "").toUpperCase();
+    if (!s) throw new Error("Empty secret");
+    if (!/^[A-Z2-7]+$/.test(s)) throw new Error("Secret must be base32 (A-Z, 2-7)");
+    return s;
+  }
+
+  function b32decode(s) {
+    let bits = 0, value = 0;
+    const out = [];
+    for (const ch of s) {
+      const idx = B32.indexOf(ch);
+      if (idx === -1) continue;
+      value = (value << 5) | idx; bits += 5;
+      if (bits >= 8) { out.push((value >>> (bits - 8)) & 0xff); bits -= 8; }
+    }
+    return new Uint8Array(out);
+  }
+
+  async function totp(secret, at) {
+    const keyBytes = b32decode(secret);
+    const counter = Math.floor((at === undefined ? Date.now() : at) / 1000 / PERIOD);
+    const buf = new ArrayBuffer(8);
+    new DataView(buf).setUint32(4, counter, false);
+    const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, buf));
+    const off = mac[mac.length - 1] & 0x0f;
+    const num = ((mac[off] & 0x7f) << 24) | (mac[off + 1] << 16) | (mac[off + 2] << 8) | mac[off + 3];
+    return String(num % 10 ** DIGITS).padStart(DIGITS, "0");
+  }
+
+  function secsLeft() { return PERIOD - (Date.now() / 1000) % PERIOD; }
+
+  function paintTimer() {
+    const left = secsLeft();
+    $("barFill").style.width = (left / PERIOD * 100) + "%";
+    $("bar").classList.toggle("low", left <= 7);
+    $("left").textContent = left.toFixed(0) + "s left";
+    $("stamp").textContent = new Date().toLocaleTimeString();
+  }
+
+  async function refreshOne() {
+    if (!current) return;
+    try { $("code").textContent = await totp(current); }
+    catch (e) { $("code").textContent = e.message; }
+  }
+
+  async function show(raw) {
+    let secret;
+    try { secret = clean(raw); } catch (e) {
+      $("outCard").classList.remove("hide");
+      $("code").className = "code err"; $("code").textContent = e.message;
+      return false;
+    }
+    $("code").className = "code";
+    current = secret;
+    $("outCard").classList.remove("hide");
+    clearInterval(ticker);
+    await refreshOne(); paintTimer();
+    ticker = setInterval(async () => {
+      if (secsLeft() > PERIOD - 0.4) { await refreshOne(); }
+      if (secsLeft() > PERIOD - 0.2) await refreshOne();
+      paintTimer();
+    }, 250);
+    return true;
+  }
+
+  async function paintSaved() {
+    const list = load();
+    const box = $("saved");
+    box.innerHTML = "";
+    if (!list.length) { box.innerHTML = '<div class="empty">No saved accounts.</div>'; return; }
+    for (const [i, item] of list.entries()) {
+      const row = document.createElement("div");
+      row.className = "acct";
+      const name = document.createElement("span");
+      name.className = "name"; name.textContent = item.label || "(unnamed)";
+      const pin = document.createElement("span");
+      pin.className = "pin"; pin.textContent = "------";
+      pin.title = "Click to copy";
+      try { pin.textContent = await totp(clean(item.secret)); } catch (e) { pin.textContent = "bad"; }
+      pin.onclick = () => copyText(pin.textContent);
+      const kill = document.createElement("button");
+      kill.className = "kill"; kill.textContent = "×"; kill.title = "Remove";
+      kill.onclick = () => { list.splice(i, 1); save(list); paintSaved(); };
+      row.append(name, pin, kill);
+      box.append(row);
+    }
+  }
+
+  function load() { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch (e) { return []; } }
+  function save(list) { localStorage.setItem(LS, JSON.stringify(list)); }
+
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => toast("Copied")).catch(() => toast("Copy failed"));
+  }
+
+  $("gen").onclick = () => { if (!show($("secret").value)) {} };
+  $("secret").addEventListener("keydown", (e) => { if (e.key === "Enter") $("gen").click(); });
+  $("save").onclick = () => {
+    let secret;
+    try { secret = clean($("secret").value); } catch (e) { toast(e.message); return; }
+    let label = prompt("Name this account (e.g. the email address):", qrLabel || "");
+    if (label === null) return;
+    label = label.trim() || "unnamed";
+    const list = load(); list.push({ label, secret }); save(list);
+    $("secret").value = ""; $("outCard").classList.add("hide"); current = null;
+    paintSaved(); toast("Saved locally");
+  };
+  $("copy").onclick = () => { if (current) copyText($("code").textContent); };
+  $("hide").onclick = () => { $("outCard").classList.add("hide"); current = null; clearInterval(ticker); };
+  $("export").onclick = () => {
+    const blob = new Blob([JSON.stringify(load(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "2fa-accounts.json"; a.click();
+    toast("Exported");
+  };
+  $("importBtn").onclick = () => $("importFile").click();
+  $("importFile").onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const incoming = JSON.parse(await file.text());
+      if (!Array.isArray(incoming)) throw new Error("Expected a JSON array");
+      const list = load();
+      for (const it of incoming) if (it && it.secret) list.push({ label: it.label || "imported", secret: it.secret });
+      save(list); paintSaved(); toast("Imported " + incoming.length);
+    } catch (err) { toast("Import failed: " + err.message); }
+  };
+
+  /* ---------- QR reading ---------- */
+  let qrLabel = "";
+  const qrMsg = (text, bad) => {
+    const box = $("qrmsg");
+    box.textContent = text || "";
+    box.classList.toggle("hide", !text);
+    box.style.color = bad === false ? "var(--accent)" : "var(--bad)";
+  };
+
+  function parseOtpUri(text) {
+    if (!/^otpauth:\/\//i.test((text || "").trim())) throw new Error("That QR is not a 2FA QR code.");
+    const url = new URL(text.trim());
+    const secret = url.searchParams.get("secret");
+    if (!secret) throw new Error("That QR has no secret inside it.");
+    const raw = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+    const label = raw.includes(":") ? raw.split(":").pop().trim() : raw.trim();
+    return { secret, label };
+  }
+
+  async function handleImage(blob) {
+    try {
+      if (!blob || !blob.type.startsWith("image/")) throw new Error("Not an image.");
+      if (!("BarcodeDetector" in window)) {
+        throw new Error("This browser cannot read QR images. Use Google's “Can't scan it?” link and paste the letters instead.");
+      }
+      qrMsg("Reading…", false);
+      const bitmap = await createImageBitmap(blob);
+      const found = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bitmap);
+      if (!found.length) throw new Error("No QR code found. Crop tighter so the square fills the shot.");
+      const { secret, label } = parseOtpUri(found[0].rawValue);
+      qrLabel = label;
+      $("secret").value = secret;
+      await show(secret);
+      qrMsg(label ? "Read: " + label : "QR read — code generated.", false);
+      toast("QR read");
+    } catch (err) { qrMsg(err.message, true); }
+  }
+
+  const drop = $("drop");
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("hot"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("hot"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault(); drop.classList.remove("hot");
+    if (e.dataTransfer.files[0]) handleImage(e.dataTransfer.files[0]);
+  });
+  $("pick").onclick = () => $("file").click();
+  $("file").onchange = (e) => { if (e.target.files[0]) handleImage(e.target.files[0]); };
+  document.addEventListener("paste", (e) => {
+    for (const item of (e.clipboardData || {}).items || []) {
+      if (item.type.startsWith("image/")) { handleImage(item.getAsFile()); return; }
+    }
+  });
+
+  $("runBatch").onclick = async () => {
+    const lines = $("batch").value.split("\n").map((l) => l.trim()).filter(Boolean);
+    batchItems = [];
+    for (const line of lines) {
+      const cut = line.lastIndexOf(",");
+      const label = cut > -1 ? line.slice(0, cut).trim() : "";
+      const secret = cut > -1 ? line.slice(cut + 1).trim() : line;
+      try { batchItems.push({ label: label || secret.slice(0, 10) + "…", secret: clean(secret) }); }
+      catch (e) { batchItems.push({ label: label || line, err: e.message }); }
+    }
+    await paintBatch();
+  };
+
+  async function paintBatch() {
+    const out = $("batchOut");
+    if (!batchItems.length) { out.innerHTML = '<div class="empty">Nothing yet.</div>'; return; }
+    const table = document.createElement("table");
+    for (const item of batchItems) {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.className = "l"; td1.textContent = item.label;
+      const td2 = document.createElement("td"); td2.className = "c";
+      td2.textContent = item.err || await totp(item.secret);
+      if (item.err) td2.title = item.err;
+      tr.append(td1, td2); table.append(tr);
+    }
+    out.innerHTML = ""; out.append(table);
+    const ok = batchItems.filter((i) => i.secret);
+    if (ok.length) {
+      const saver = document.createElement("button");
+      saver.className = "primary";
+      saver.style.marginTop = "12px";
+      saver.textContent = "Save all " + ok.length + " to this browser";
+      saver.onclick = () => {
+        const list = load();
+        for (const it of ok) list.push({ label: it.label, secret: it.secret });
+        save(list); paintSaved(); toast("Saved " + ok.length);
+      };
+      out.append(saver);
+    }
+  }
+
+  $("tabOne").onclick = () => {
+    $("tabOne").classList.add("on"); $("tabBatch").classList.remove("on");
+    $("paneOne").classList.remove("hide"); $("paneBatch").classList.add("hide");
+  };
+  $("tabBatch").onclick = () => {
+    $("tabBatch").classList.add("on"); $("tabOne").classList.remove("on");
+    $("paneBatch").classList.remove("hide"); $("paneOne").classList.add("hide");
+  };
+
+  setInterval(() => { paintSaved(); if (batchItems.length) paintBatch(); }, 1000);
+  paintSaved();
+})();
+</script>
+</body>
+</html>
