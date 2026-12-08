@@ -93,6 +93,14 @@
   .drop button { flex: 0 0 auto; padding: 0; border: none; background: none; color: var(--accent); font: 600 13px/1.5 inherit; cursor: pointer; text-decoration: underline; }
   .drop.hot { border-style: solid; }
   .qrmsg { font-size: 12px; color: var(--bad); margin-top: 8px; }
+  .sec { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin: 20px 0 8px; }
+  .sec:first-child { margin-top: 0; }
+  .pane-ol { padding-left: 20px; margin: 0; font-size: 13px; line-height: 1.85; }
+  .pane-ol li { margin-bottom: 5px; }
+  .warnbox { border-left: 3px solid var(--warn); background: rgba(240,180,41,0.07); border-radius: 0 8px 8px 0; padding: 9px 12px; font-size: 13px; margin: 10px 0; }
+  .warnbox b { color: var(--warn); }
+  .branch { border-left: 3px solid var(--line); padding: 7px 12px; margin: 9px 0; font-size: 13px; color: var(--dim); }
+  .branch b { color: var(--ink); display: block; margin-bottom: 2px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   td { padding: 7px 6px; border-bottom: 1px solid var(--line); }
   td.c { font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--accent); text-align: right; width: 96px; letter-spacing: 1.5px; }
@@ -181,21 +189,86 @@
 
   <div id="paneMethod" class="hide">
     <div class="card">
-      <p class="note" style="margin:0 0 12px">The goal is never “no 2FA” — it is <b>no dependency on the creating device</b>. The seed is what replaces the device. Follow in order; skipping the timing is what produces locked accounts.</p>
-      <ol style="padding-left:18px;margin:0;font-size:13px;line-height:1.8">
-        <li><b>Before the batch:</b> phone numbers to rotate (5 accounts per number per 4 hours), one dedicated recovery Gmail or catch-all address, a separate Chrome profile, phone hotspot — never datacenter WiFi or a VPN.</li>
-        <li><b>Create on desktop Chrome</b>, hotspot connected, one account at a time. Desktop signup avoids Android forcing a device passkey at creation.</li>
-        <li>If a passkey is offered, skip it. If Google forces it, accept — it costs one toggle later, nothing more.</li>
-        <li><b>Turn on 2-Step Verification immediately</b> → Authenticator app → <b>Can't scan it?</b> → key into this tool → code back. Do it in the same sitting.</li>
-        <li>Add <b>your</b> recovery phone (from the pool) and verify the SMS. Add the recovery email and verify it.</li>
-        <li><b>Backup codes</b> → download and keep with the seed. <b>Skip password when possible → off.</b></li>
-        <li><b>Burn in trust:</b> sign the account into the Gmail app on a working phone, and into the PC you will actually use. Leave the creating session signed in too. This is the step everyone skips.</li>
-        <li>If “couldn't verify you” appears mid-setup: stop retrying. Leave it signed into the Gmail app, wait, retry a day later — Google requires roughly 7 days of mobile-app presence for sensitive actions.</li>
-        <li><b>Rest 7 days</b>, one light login every couple of days from the same PC. Don't load it into AdsPower or GMB work early.</li>
-        <li><b>Acceptance test:</b> incognito on a different machine → password → <b>Try another way</b> → your code must work. Only then is the account portfolio-ready.</li>
+      <p class="note" style="margin:0 0 14px">Goal is not “no 2FA” — it is <b>no dependency on the creating device</b>. The seed replaces the device. Follow in order. The timing is the method; skipping it is what produces locked accounts.</p>
+
+      <div class="sec">0 · Before the first account</div>
+      <ol class="pane-ol">
+        <li>Line up phone numbers. A number verifies <b>~5 accounts per 4 hours</b>, then hard-stops. Two or three numbers minimum.</li>
+        <li>Make or pick <b>one</b> recovery address you control and will keep — a separate Gmail, or a catch-all on your own domain. Not the new account, not a throwaway.</li>
+        <li>Open a ledger — sheet or note — with columns: email, password, seed, backup codes, recovery email, number used, date, status (resting / live / junk).</li>
+        <li>Mobile data on, WiFi off. Your phone's flow is what follows, so use the phone.</li>
       </ol>
-      <p class="note">Record per account: email, password, seed, backup codes, recovery email, creation date, IP, burn-in status. <b>Leaving the passkey in place is fine</b> — remove it only if it annoys you; the seed and backup codes are what make it portable.</p>
-      <p class="note">The limit is Google's trust model, not your setup: a brand-new account on a brand-new device will be challenged. Authenticator seed + backup codes + pre-trusted PCs is the most portable state that exists.</p>
+
+      <div class="sec">A · Create the account</div>
+      <ol class="pane-ol">
+        <li>Gmail app → avatar top right → <b>Add another account</b> → <b>Create account</b> → <b>For personal use</b>.</li>
+        <li>First name, last name, birthday, gender.</li>
+        <li>Type the address you want. If it's taken, take a suggested suffix — don't spend three minutes hunting a perfect one.</li>
+        <li>Password: long and random. <b>Put it in the ledger now</b>, before you tap Next.</li>
+      </ol>
+      <div class="warnbox"><b>Don't skip the next screen.</b> This is the one you normally skip — the phone number / recovery email offer. Skipping it leaves the account with no verification channel, which is exactly why 2SV later answers “We couldn't verify you.”</div>
+      <ol class="pane-ol" start="5">
+        <li>Tap <b>Add phone number</b> → enter the next number from your pool → type the SMS code → confirm.</li>
+        <li>Selfie screen: <b>Skip</b>. It's optional and slow. Take it only if it offers itself without fuss.</li>
+        <li>You land in the inbox. Don't read anything yet — next tap is the avatar, top right.</li>
+      </ol>
+
+      <div class="sec">B · Harden it — next 10 minutes, no detours</div>
+      <ol class="pane-ol">
+        <li>Avatar top right → <b>Manage your Google Account</b> → <b>Security</b> tab → password if asked.</li>
+        <li><b>Recovery phone</b>: the number from step 5 should already be there. If the row shows a yellow warning or an empty state, add the number and verify the SMS.</li>
+        <li><b>Recovery email</b> → Add → your dedicated address → open that inbox in another tab → verify — until the yellow warning clears. An unverified address does nothing.</li>
+        <li>Back on Security → <b>2-Step Verification</b> → <b>Turn on 2-Step Verification</b> → password again.</li>
+        <li>When it asks you to verify it's you, confirm with the phone in hand (passkey or prompt). If it instead says <b>“We couldn't verify it's you”</b> → <b>Branch 1</b>, bottom of this page. Do not tap retry repeatedly.</li>
+        <li>On the “choose a second step” list → <b>Authenticator app</b> → <b>Set up authenticator</b>.</li>
+        <li>Tap the small <b>“Can't scan it?”</b> link under the QR code. Google prints 32 characters in four groups.</li>
+        <li>Go to the <b>Single</b> tab of this tool → paste those characters → <b>Generate code</b>.</li>
+        <li>Paste the 6 digits into Google → <b>Verify</b>. “Authenticator” now appears in the sign-in method list — confirm it's there.</li>
+        <li>Still on 2-Step Verification → <b>Backup codes</b> → download → paste into the ledger.</li>
+        <li>Security → <b>Skip password when possible</b> → switch it <b>off</b>.</li>
+        <li>Come back here → <b>Single</b> tab → paste the seed → <b>Save</b> → name it the email address.</li>
+      </ol>
+
+      <div class="sec">C · Burn in the trust — same day</div>
+      <ol class="pane-ol">
+        <li>Chrome on the PC → new profile → sign in with that email and password → <b>Try another way</b> → <b>Authenticator</b> → paste the code.</li>
+        <li>Leave the PC signed in. Don't sign out. Signing out is what makes the next login a fresh challenge.</li>
+        <li>Leave the phone signed in too, in the Gmail app, for the whole rest period.</li>
+        <li>Android Settings → Google → <b>All services</b> → Privacy &amp; security → <b>Phone number verification</b> → switch off. Otherwise every future account silently inherits this phone's own number.</li>
+      </ol>
+
+      <div class="sec">D · Rest 7 days</div>
+      <ol class="pane-ol">
+        <li>Nothing heavy: no AdsPower, no GMB work, no profile edits, no sending.</li>
+        <li>Open Gmail once every second day from that same PC. Ledger status stays <b>resting</b>.</li>
+        <li>Keep creating the next day's accounts — pipeline depth is 7 days, so this rest is the normal state, not a pause.</li>
+      </ol>
+
+      <div class="sec">E · Day 7 — acceptance test</div>
+      <ol class="pane-ol">
+        <li>Incognito on a <b>different</b> machine → password → <b>Try another way</b> → Authenticator → your code must be accepted. That is the whole test.</li>
+        <li>Pass → ledger to <b>live</b>. Now, and only now, optionally remove the passkey: Security → Passkeys and security keys → Remove. If Android created it, sign the phone out under Manage all devices instead.</li>
+        <li>Fail → don't loop. Another 2–3 days, then retest.</li>
+      </ol>
+
+      <div class="sec">Branches</div>
+      <div class="branch"><b>“We couldn't verify it's you”</b>Google wants ~7 days of the account being signed into the Gmail app on a phone before it allows sensitive changes. Confirm the account is signed into the app, wait 24h, retry once. Repeat up to a week. Still blocked after 7 days = junk account, log it and move on; don't sink more time.</div>
+      <div class="branch"><b>“This phone number cannot be used for verification”</b>That number hit its cap. Switch to the next number in the pool — do not retry the same one.</div>
+      <div class="branch"><b>A passkey is forced at creation</b>Accept it, carry on with B. Turning off skip-password is what removes the friction. Removal is cosmetic and optional.</div>
+      <div class="branch"><b>No “Can't scan it?” link on the 2SV screen</b>Screenshot the QR → come back here → paste it into the <b>Or read the QR code</b> box on the Single tab.</div>
+      <div class="branch"><b>The selfie screen won't let you past</b>Close signup, do it on the PC in Chrome with the PC tethered to the phone's hotspot. Same mobile IP, different flow.</div>
+      <div class="branch"><b>Bad signup session (loops, a blank name, an error you've seen before)</b>Don't salvage it. Sign out, clear the app's data or use a fresh Chrome profile, start again with a new number.</div>
+
+      <div class="sec">Never</div>
+      <ol class="pane-ol">
+        <li>Never sign out the phone or the PC during the 7 days.</li>
+        <li>Never reuse a number more than ~5 times in 4 hours.</li>
+        <li>Never create from datacenter WiFi or a VPN — phone hotspot only.</li>
+        <li>Never load two accounts into one AdsPower profile early.</li>
+        <li>Never rely on the seed alone — a seed with no backup codes is one typo from gone.</li>
+      </ol>
+
+      <p class="note">Existing account that already has 2SV and a seller's seed? Use the bought-account tab on the Single view instead — it's a takeover, not a setup.</p>
     </div>
   </div>
 
