@@ -238,6 +238,7 @@
         <li>Leave the phone signed in too, in the Gmail app, for the whole rest period.</li>
         <li>Android Settings → Google → <b>All services</b> → Privacy &amp; security → <b>Phone number verification</b> → switch off. Otherwise every future account silently inherits this phone's own number.</li>
       </ol>
+      <div class="warnbox"><b>Prompts will now appear.</b> Any account signed into a phone gets Google prompt, and Google offers it first at sign-in. You cannot switch it off while the device is signed in. It needs a human tap, so for PC work the standard path is <b>Try another way → Authenticator</b> every time. Keep the prompt during the rest week — it's your fastest “verify it's you” channel — then drop it. One phone holding many accounts will send approvals to the wrong account often.</div>
 
       <div class="sec">D · Rest 7 days</div>
       <ol class="pane-ol">
@@ -249,7 +250,7 @@
       <div class="sec">E · Day 7 — acceptance test</div>
       <ol class="pane-ol">
         <li>Incognito on a <b>different</b> machine → password → <b>Try another way</b> → Authenticator → your code must be accepted. That is the whole test.</li>
-        <li>Pass → ledger to <b>live</b>. Now, and only now, optionally remove the passkey: Security → Passkeys and security keys → Remove. If Android created it, sign the phone out under Manage all devices instead.</li>
+        <li>Pass → ledger to <b>live</b>. Now retire the helpers: Security → Manage all devices → sign the phone out (stops prompts and the device dependency), then optionally remove the passkey at Passkeys and security keys → Remove.</li>
         <li>Fail → don't loop. Another 2–3 days, then retest.</li>
       </ol>
 
