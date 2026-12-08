@@ -192,9 +192,11 @@
       <p class="note" style="margin:0 0 14px">Goal is not “no 2FA” — it is <b>no dependency on the creating device</b>. The seed replaces the device. Follow in order. The timing is the method; skipping it is what produces locked accounts.</p>
 
       <div class="sec">0 · Before the first account</div>
+      <div class="warnbox"><b>What a number is for, and how long you need it.</b> A phone number does two jobs: it clears Google's spam gate at signup, and it sits as the recovery phone while the account is young. <b>You do not keep it long-term.</b> What actually opens the account later is the password plus a code from this tool plus backup codes. The number is scaffolding — remove it once the seed works, not before.</div>
       <ol class="pane-ol">
-        <li>Line up phone numbers. A number verifies <b>~5 accounts per 4 hours</b>, then hard-stops. Two or three numbers minimum.</li>
-        <li>Make or pick <b>one</b> recovery address you control and will keep — a separate Gmail, or a catch-all on your own domain. Not the new account, not a throwaway.</li>
+        <li><b>Why a pool:</b> Google caps how many accounts one number can verify — roughly <b>5 per 4 hours</b>, then it refuses with “This phone number cannot be used for verification.” Two or three numbers let you keep working past that instead of stopping. One number is fine if you only create 5-ish a day.</li>
+        <li><b>Do not use:</b> Google Voice, virtual/VoIP numbers, or free SMS sites — they mostly bounce at the gate now. Real prepaid SIMs are the cheap reliable option, one or two dollars at any store, and you never touch them again after the batch.</li>
+        <li>Make or pick <b>one</b> recovery address you control and will keep — a separate Gmail, or a catch-all on your own domain. This one <b>is</b> long-term; it isn't a burner.</li>
         <li>Open a ledger — sheet or note — with columns: email, password, seed, backup codes, recovery email, number used, date, status (resting / live / junk).</li>
         <li>Mobile data on, WiFi off. Your phone's flow is what follows, so use the phone.</li>
       </ol>
@@ -253,6 +255,7 @@
 
       <div class="sec">Branches</div>
       <div class="branch"><b>“We couldn't verify it's you”</b>Google wants ~7 days of the account being signed into the Gmail app on a phone before it allows sensitive changes. Confirm the account is signed into the app, wait 24h, retry once. Repeat up to a week. Still blocked after 7 days = junk account, log it and move on; don't sink more time.</div>
+      <div class="branch"><b>The rented number is dead by the time you need it again</b>Not fatal. Sign in with the password → <b>Try another way</b> → your Authenticator code. Then remove the dead number at Security → Recovery phone so nobody who inherits it later can receive an SMS for the account.</div>
       <div class="branch"><b>“This phone number cannot be used for verification”</b>That number hit its cap. Switch to the next number in the pool — do not retry the same one.</div>
       <div class="branch"><b>A passkey is forced at creation</b>Accept it, carry on with B. Turning off skip-password is what removes the friction. Removal is cosmetic and optional.</div>
       <div class="branch"><b>No “Can't scan it?” link on the 2SV screen</b>Screenshot the QR → come back here → paste it into the <b>Or read the QR code</b> box on the Single tab.</div>
